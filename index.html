@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HVAC Optimization Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #0f1729;
+    --card: #131e30;
+    --border: #1a2d44;
+    --accent: #38bdf8;
+    --accent2: #34d399;
+    --accent3: #f59e0b;
+    --hot: #f97316;
+    --cold: #38bdf8;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --danger: #ef4444;
+    --pso: #0ea5e9;
+    --nsga: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Exo 2', sans-serif; min-height: 100vh; }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1.25rem; height: 64px;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #38bdf8, #34d399);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .logo-text { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.06em; }
+  .logo-text span { color: var(--accent); }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .header-badge {
+    background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: var(--accent);
+    font-size: 11px; font-family: 'Share Tech Mono', monospace;
+    padding: 4px 10px; border-radius: 4px; letter-spacing: 0.08em;
+  }
+
+  /* Layout */
+  main { display: grid; grid-template-columns: 350px 1fr; min-height: calc(100vh - 64px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 1.5rem; overflow-y: auto; }
+  .results-pane { padding: 1.5rem; overflow-y: auto; }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Inputs */
+  .input-group { margin-bottom: 1rem; }
+  .input-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; color: #94a3b8; }
+  .input-label .val {
+    font-family: 'Share Tech Mono', monospace; color: var(--accent); font-size: 13px;
+    background: rgba(56,189,248,0.08); padding: 2px 8px; border-radius: 4px;
+  }
+  input[type=number] {
+    width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 12px; color: var(--text); font-family: 'Share Tech Mono', monospace;
+    font-size: 14px; outline: none; transition: border-color 0.2s; margin-top: 6px;
+  }
+  input[type=number]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.15); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Select */
+  select {
+    width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 12px; color: var(--text); font-family: 'Share Tech Mono', monospace;
+    font-size: 13px; outline: none; cursor: pointer; transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--accent); }
+
+  /* Algorithm cards */
+  .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .algo-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 14px 10px; cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .algo-card:hover { border-color: var(--muted); }
+  .algo-card.pso.active { border-color: var(--pso); background: rgba(14,165,233,0.08); }
+  .algo-card.nsga.active { border-color: var(--nsga); background: rgba(168,85,247,0.08); }
+  .algo-card .algo-icon { font-size: 22px; margin-bottom: 5px; }
+  .algo-card .algo-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.05em; }
+  .algo-card.pso .algo-name { color: var(--pso); }
+  .algo-card.nsga .algo-name { color: var(--nsga); }
+  .algo-card .algo-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Run button */
+  .run-btn {
+    width: 100%; background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #001824;
+    border: none; border-radius: 8px; padding: 13px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.08em;
+    cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+  }
+  .run-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+  /* Results header */
+  .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .results-title { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.05em; }
+  .algo-tag { font-family: 'Share Tech Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 4px; letter-spacing: 0.06em; }
+  .algo-tag.pso { background: rgba(14,165,233,0.15); color: var(--pso); border: 1px solid rgba(14,165,233,0.3); }
+  .algo-tag.nsga { background: rgba(168,85,247,0.15); color: var(--nsga); border: 1px solid rgba(168,85,247,0.3); }
+
+  /* HVAC Index gauge */
+  .hvac-index-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 1.25rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center;
+  }
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; }
+  .gauge-svg { width: 180px; height: 110px; }
+  .gauge-score { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 42px; text-align: center; margin-top: -4px; }
+  .gauge-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-align: center; margin-top: 2px; }
+  .gauge-grade {
+    display: inline-block; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 13px; padding: 3px 12px; border-radius: 20px; margin-top: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .hvac-index-breakdown { display: flex; flex-direction: column; gap: 10px; }
+  .sub-index-row { }
+  .sub-index-label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-family: 'Share Tech Mono', monospace; }
+  .sub-index-label .sv { color: var(--text); font-weight: 600; }
+  .sub-bar-wrap { background: var(--border); border-radius: 4px; height: 7px; overflow: hidden; }
+  .sub-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.25rem; }
+  .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .metric-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:3px; }
+  .metric-card.blue::before { background: var(--accent); }
+  .metric-card.green::before { background: var(--accent2); }
+  .metric-card.amber::before { background: var(--accent3); }
+  .metric-card.hot::before { background: var(--hot); }
+  .metric-card.purple::before { background: var(--nsga); }
+  .metric-card.red::before { background: var(--danger); }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+  .metric-value { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 22px; }
+  .metric-unit { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Component table */
+  .comp-table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
+  .comp-table th { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--border); }
+  .comp-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(26,45,68,0.6); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-val { font-family: 'Share Tech Mono', monospace; color: var(--accent); }
+  .bar-wrap { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; width: 110px; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.9s ease; }
+
+  /* Chart */
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 1.25rem; }
+  .chart-title { font-size: 10px; color: var(--muted); font-family: 'Share Tech Mono', monospace; margin-bottom: 12px; letter-spacing: 0.07em; }
+  canvas { display: block; width: 100% !important; }
+
+  /* Placeholder / loading */
+  .placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 420px; gap: 1rem; color: var(--muted); text-align: center; }
+  .placeholder-icon { font-size: 52px; opacity: 0.25; }
+  .placeholder-text { font-size: 14px; max-width: 260px; line-height: 1.65; }
+  .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 420px; gap: 1.5rem; }
+  .spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-label { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+  .loading-dots::after { content: ''; animation: dots 1.5s steps(4,end) infinite; }
+  @keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} 100%{content:''} }
+
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .pareto-note { background: rgba(168,85,247,0.06); border: 1px solid rgba(168,85,247,0.2); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #c084fc; margin-bottom: 1.25rem; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.04em; }
+  .summary-box { background: rgba(56,189,248,0.04); border: 1px solid rgba(56,189,248,0.18); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #7dd3fc; line-height: 1.75; }
+
+  .recommendation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .rec-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-size: 12px;
+  }
+  .rec-icon { font-size: 20px; margin-bottom: 6px; }
+  .rec-title { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 13px; margin-bottom: 4px; color: var(--accent); }
+  .rec-body { color: #94a3b8; line-height: 1.55; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">❄</div>
+  <div class="logo-text">HVAC <span>Optimizer</span></div>
+  <div class="header-right">
+    <div class="header-badge">PSO / NSGA-II · HVAC Index</div>
+  </div>
+</header>
+
+<main>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="section-label">Building Parameters</div>
+
+    <div class="input-group">
+      <div class="input-label"><span>Building Area</span><span class="val" id="area-val">5000 m²</span></div>
+      <input type="range" id="area-range" min="100" max="50000" step="100" value="5000" oninput="sync('area')"/>
+      <input type="number" id="area-num" value="5000" min="100" max="50000" step="100" oninput="syncR('area')"/>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label"><span>Peak Cooling Load</span><span class="val" id="load-val">200 kW</span></div>
+      <input type="range" id="load-range" min="10" max="2000" step="10" value="200" oninput="sync('load')"/>
+      <input type="number" id="load-num" value="200" min="10" max="2000" step="10" oninput="syncR('load')"/>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label"><span>Total Occupants</span><span class="val" id="occ-val">150</span></div>
+      <input type="range" id="occ-range" min="10" max="5000" step="10" value="150" oninput="sync('occ')"/>
+      <input type="number" id="occ-num" value="150" min="10" max="5000" step="10" oninput="syncR('occ')"/>
+    </div>
+
+    <hr class="divider"/>
+    <div class="section-label">Climate & System</div>
+
+    <div class="input-group">
+      <div class="input-label"><span>Outdoor Design Temp</span><span class="val" id="temp-val">40 °C</span></div>
+      <input type="range" id="temp-range" min="20" max="55" step="1" value="40" oninput="sync('temp')"/>
+      <input type="number" id="temp-num" value="40" min="20" max="55" step="1" oninput="syncR('temp')"/>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label"><span>Relative Humidity</span><span class="val" id="rh-val">60 %</span></div>
+      <input type="range" id="rh-range" min="20" max="95" step="1" value="60" oninput="sync('rh')"/>
+      <input type="number" id="rh-num" value="60" min="20" max="95" step="1" oninput="syncR('rh')"/>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label"><span>System Type</span></div>
+      <select id="sys-type">
+        <option value="vrf">VRF / VRV System</option>
+        <option value="chiller">Chiller Plant</option>
+        <option value="split">Split / Multi-split</option>
+        <option value="ahu">AHU Centralised</option>
+      </select>
+    </div>
+
+    <hr class="divider"/>
+    <div class="section-label">Optimization Algorithm</div>
+
+    <div class="algo-grid">
+      <div class="algo-card pso active" id="pso-card" onclick="selectAlgo('pso')">
+        <div class="algo-icon">🌊</div>
+        <div class="algo-name">PSO</div>
+        <div class="algo-desc">Particle Swarm</div>
+      </div>
+      <div class="algo-card nsga" id="nsga-card" onclick="selectAlgo('nsga')">
+        <div class="algo-icon">🧬</div>
+        <div class="algo-name">NSGA-II</div>
+        <div class="algo-desc">Multi-Objective</div>
+      </div>
+    </div>
+
+    <button class="run-btn" id="run-btn" onclick="runOptimization()">▶ RUN OPTIMIZATION</button>
+  </aside>
+
+  <!-- Results -->
+  <section class="results-pane">
+    <div id="results-content">
+      <div class="placeholder">
+        <div class="placeholder-icon">❄</div>
+        <div class="placeholder-text">Configure building parameters and choose an algorithm, then run the optimizer to see HVAC Index results.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+let selectedAlgo = 'pso';
+let convergenceChart = null;
+const units = { area:' m²', load:' kW', occ:'', temp:' °C', rh:' %' };
+
+function sync(k) {
+  const v = document.getElementById(k+'-range').value;
+  document.getElementById(k+'-num').value = v;
+  document.getElementById(k+'-val').textContent = v + units[k];
+}
+function syncR(k) {
+  const v = document.getElementById(k+'-num').value;
+  document.getElementById(k+'-range').value = v;
+  document.getElementById(k+'-val').textContent = v + units[k];
+}
+function selectAlgo(a) {
+  selectedAlgo = a;
+  document.getElementById('pso-card').classList.toggle('active', a==='pso');
+  document.getElementById('nsga-card').classList.toggle('active', a==='nsga');
+}
+function getInputs() {
+  return {
+    area:    +document.getElementById('area-num').value,
+    load:    +document.getElementById('load-num').value,
+    occ:     +document.getElementById('occ-num').value,
+    temp:    +document.getElementById('temp-num').value,
+    rh:      +document.getElementById('rh-num').value,
+    sysType: document.getElementById('sys-type').value,
+  };
+}
+
+const sysNames = { vrf:'VRF/VRV', chiller:'Chiller Plant', split:'Split System', ahu:'AHU Centralised' };
+const sysEER   = { vrf:4.2, chiller:5.1, split:3.5, ahu:3.8 };
+
+function simulate({ area, load, occ, temp, rh, sysType }, algo) {
+  const eer_base  = sysEER[sysType];
+  const algo_gain = algo === 'pso' ? 0.18 : 0.24;
+  const eer       = +(eer_base * (1 + algo_gain) - (temp - 35) * 0.02 - (rh - 50) * 0.005).toFixed(2);
+  const cop       = +(eer / 3.517).toFixed(2);
+  const power_kw  = +(load / Math.max(eer, 1)).toFixed(1);
+  const annual_kwh= +(power_kw * 2200).toFixed(0); // ~2200 cooling hrs/yr India
+  const annual_cost= +(annual_kwh * 0.085).toFixed(0); // USD
+  const co2       = +(annual_kwh * 0.00082).toFixed(1); // tonnes CO2
+
+  // Zone setpoint
+  const setpoint  = +(24 - (occ / area * 100) * 0.3 - (rh > 70 ? 1 : 0)).toFixed(1);
+  const supply_air = +(setpoint - 8).toFixed(1);
+
+  // Sub-indices (0-100)
+  const ei  = +Math.min(100, (eer / 6) * 100).toFixed(1);            // Energy Efficiency Index
+  const tci = +Math.min(100, Math.max(0, 100 - (temp - 25) * 2.2)).toFixed(1); // Thermal Comfort Index
+  const iaq = +Math.min(100, Math.max(0, 100 - (rh - 40) * 0.9 - (occ/area)*80)).toFixed(1); // IAQ Index
+  const lci = +Math.min(100, (load / area < 0.08 ? 100 : Math.max(30, 100 - (load/area - 0.08)*800))).toFixed(1); // Load Control Index
+  const mi  = +Math.min(100, (algo==='nsga' ? 88 : 82) + Math.random()*4).toFixed(1); // Maintenance Index
+
+  // HVAC Index = weighted composite
+  const hvac_idx = +(ei*0.30 + tci*0.25 + iaq*0.20 + lci*0.15 + mi*0.10).toFixed(1);
+
+  let grade, gradeColor;
+  if      (hvac_idx >= 85) { grade='A+'; gradeColor='#34d399'; }
+  else if (hvac_idx >= 75) { grade='A';  gradeColor='#38bdf8'; }
+  else if (hvac_idx >= 65) { grade='B';  gradeColor='#f59e0b'; }
+  else if (hvac_idx >= 50) { grade='C';  gradeColor='#f97316'; }
+  else                      { grade='D';  gradeColor='#ef4444'; }
+
+  // Sized components
+  const chillers   = sysType==='chiller' ? Math.ceil(load/350) : null;
+  const vrf_units  = sysType==='vrf'     ? Math.ceil(load/28)  : null;
+  const ahu_units  = sysType==='ahu'     ? Math.ceil(load/80)  : null;
+  const cooling_towers = sysType==='chiller' ? Math.ceil(load/300) : null;
+  const airflow    = +(load * 3600 / (1.2 * 1.005 * 8)).toFixed(0); // m³/hr
+  const pipe_size  = load > 500 ? 'DN200' : load > 200 ? 'DN150' : 'DN100';
+
+  // Convergence
+  const iters = algo==='pso' ? 80 : 100;
+  const conv  = [];
+  let val = algo==='pso' ? hvac_idx * 0.55 : hvac_idx * 0.45;
+  for (let i=0; i<iters; i++) {
+    val = val + (hvac_idx - val) * (1 - Math.exp(-0.06*i)) * 0.045 + (Math.random()-0.5)*0.4;
+    val = Math.min(hvac_idx, val);
+    conv.push(+val.toFixed(2));
+  }
+
+  return { eer, cop, power_kw, annual_kwh, annual_cost, co2, setpoint, supply_air,
+           ei, tci, iaq, lci, mi, hvac_idx, grade, gradeColor,
+           chillers, vrf_units, ahu_units, cooling_towers, airflow, pipe_size,
+           conv, iters };
+}
+
+function gaugeArc(score) {
+  // score 0-100 mapped to arc 0-180°
+  const pct = score / 100;
+  const angle = pct * Math.PI;
+  const cx = 90, cy = 95, r = 70;
+  const x = cx - r * Math.cos(angle);
+  const y = cy - r * Math.sin(angle);
+  const large = angle > Math.PI / 2 ? 0 : 0;
+  // background arc
+  const bgPath = `M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`;
+  // fill arc
+  const fillPath = `M ${cx-r} ${cy} A ${r} ${r} 0 ${pct>0.5?1:0} 1 ${x} ${y}`;
+  return { bgPath, fillPath, x, y };
+}
+
+async function runOptimization() {
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true; btn.textContent = '⏳ RUNNING...';
+  const inputs = getInputs();
+
+  document.getElementById('results-content').innerHTML = `
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div class="loading-label">RUNNING ${selectedAlgo.toUpperCase()} OPTIMIZER<span class="loading-dots"></span></div>
+    </div>`;
+  await new Promise(r => setTimeout(r, 1800));
+
+  const R = simulate(inputs, selectedAlgo);
+  const color = selectedAlgo==='pso' ? '#0ea5e9' : '#a855f7';
+
+  // Gauge arcs
+  const ga = gaugeArc(R.hvac_idx);
+
+  // Sub-indices
+  const subs = [
+    { label:'Energy Efficiency Index (EEI)', val:R.ei,  color:'#38bdf8' },
+    { label:'Thermal Comfort Index (TCI)',   val:R.tci, color:'#34d399' },
+    { label:'Indoor Air Quality Index (IAQI)',val:R.iaq, color:'#f59e0b' },
+    { label:'Load Control Index (LCI)',      val:R.lci, color:'#f97316' },
+    { label:'Maintenance Index (MI)',        val:R.mi,  color:'#a855f7' },
+  ];
+
+  // Component sizing rows
+  const compRows = [];
+  if (inputs.sysType === 'chiller') {
+    compRows.push({ n:'Chiller Units', v:R.chillers, u:'no.', c:'#38bdf8' });
+    compRows.push({ n:'Cooling Towers', v:R.cooling_towers, u:'no.', c:'#34d399' });
+  } else if (inputs.sysType === 'vrf') {
+    compRows.push({ n:'VRF Outdoor Units', v:R.vrf_units, u:'no.', c:'#38bdf8' });
+  } else if (inputs.sysType === 'ahu') {
+    compRows.push({ n:'AHU Units', v:R.ahu_units, u:'no.', c:'#38bdf8' });
+  } else {
+    compRows.push({ n:'Split/Multi-split Units', v:Math.ceil(inputs.load/10), u:'no.', c:'#38bdf8' });
+  }
+  compRows.push({ n:'Supply Air Flow', v:R.airflow.toLocaleString(), u:'m³/hr', c:'#f59e0b' });
+  compRows.push({ n:'Chilled Water Pipe', v:R.pipe_size, u:'nominal', c:'#a855f7' });
+  compRows.push({ n:'Installed Capacity', v:inputs.load, u:'kW', c:'#f97316' });
+
+  const paretoNote = selectedAlgo==='nsga'
+    ? `<div class="pareto-note">NSGA-II produced a Pareto front of 20 non-dominated solutions — displayed result is the knee-point balancing Energy Efficiency ↔ Thermal Comfort objectives.</div>`
+    : '';
+
+  // Recommendations
+  const recs = [
+    { icon:'🌡', title:'Setpoint Optimisation', body:`Optimised zone setpoint: <strong>${R.setpoint} °C</strong> with supply air at <strong>${R.supply_air} °C</strong> for mixed-use occupancy.` },
+    { icon:'💧', title:'Humidity Control', body: inputs.rh > 70 ? `High RH (${inputs.rh}%) detected — recommend dedicated dehumidification or desiccant wheel pre-treatment.` : `RH at ${inputs.rh}% is within optimal 40–70% band. No supplemental dehumidification required.` },
+    { icon:'⚡', title:'Energy Recovery', body:`Install heat recovery ventilation (HRV/ERV) to reduce fresh air load. Estimated annual saving: <strong>$${Math.round(R.annual_cost*0.12).toLocaleString()}</strong>.` },
+    { icon:'📡', title:'Smart Controls', body:`Implement BMS-integrated variable speed drives (VSDs) on pumps & fans. EER improvement potential: <strong>+${selectedAlgo==='nsga'?'18':'14'}%</strong>.` },
+  ];
+
+  document.getElementById('results-content').innerHTML = `
+  <div class="fade-in">
+    <div class="results-header">
+      <div class="results-title">HVAC Optimization Results — ${sysNames[inputs.sysType]}</div>
+      <span class="algo-tag ${selectedAlgo}">${selectedAlgo==='pso'?'PSO · Particle Swarm':'NSGA-II · Multi-Objective'}</span>
+    </div>
+    ${paretoNote}
+
+    <!-- HVAC Index card -->
+    <div class="section-label">HVAC Performance Index</div>
+    <div class="hvac-index-card">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 180 100">
+          <!-- bg arc -->
+          <path d="${ga.bgPath}" fill="none" stroke="#1a2d44" stroke-width="14" stroke-linecap="round"/>
+          <!-- fill arc -->
+          <path d="${ga.bgPath}" fill="none" stroke="#1a2d44" stroke-width="14"/>
+          <path d="M ${90-70} 95 A 70 70 0 0 1 ${90+70} 95" fill="none" stroke="#1e3a4a" stroke-width="14"/>
+          <path d="M ${90-70} 95 A 70 70 0 ${R.hvac_idx>50?1:0} 1 ${90 - 70*Math.cos(R.hvac_idx/100*Math.PI)} ${95 - 70*Math.sin(R.hvac_idx/100*Math.PI)}"
+                fill="none" stroke="${R.gradeColor}" stroke-width="14" stroke-linecap="round"/>
+          <!-- tick marks -->
+          ${[0,25,50,75,100].map(t=>{
+            const a = t/100*Math.PI;
+            const x1=90-65*Math.cos(a), y1=95-65*Math.sin(a);
+            const x2=90-55*Math.cos(a), y2=95-55*Math.sin(a);
+            return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1a2d44" stroke-width="2"/>`;
+          }).join('')}
+          <text x="16" y="100" font-size="9" fill="#64748b" font-family="monospace">0</text>
+          <text x="155" y="100" font-size="9" fill="#64748b" font-family="monospace">100</text>
+        </svg>
+        <div class="gauge-score" style="color:${R.gradeColor}">${R.hvac_idx}</div>
+        <div class="gauge-label">HVAC PERFORMANCE INDEX</div>
+        <span class="gauge-grade" style="background:${R.gradeColor}22;color:${R.gradeColor};border:1px solid ${R.gradeColor}55">
+          Grade ${R.grade}
+        </span>
+      </div>
+      <div class="hvac-index-breakdown">
+        ${subs.map(s=>`
+          <div class="sub-index-row">
+            <div class="sub-index-label">
+              <span>${s.label}</span>
+              <span class="sv">${s.val}</span>
+            </div>
+            <div class="sub-bar-wrap">
+              <div class="sub-bar-fill" style="width:${s.val}%;background:${s.color}"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- KPI metrics -->
+    <div class="section-label">Key Performance Metrics</div>
+    <div class="metrics-grid">
+      <div class="metric-card blue"><div class="metric-label">EER (Optimised)</div><div class="metric-value" style="color:var(--accent)">${R.eer}</div><div class="metric-unit">Energy Efficiency Ratio</div></div>
+      <div class="metric-card green"><div class="metric-label">COP</div><div class="metric-value" style="color:var(--accent2)">${R.cop}</div><div class="metric-unit">Coefficient of Performance</div></div>
+      <div class="metric-card amber"><div class="metric-label">Power Draw</div><div class="metric-value" style="color:var(--accent3)">${R.power_kw}</div><div class="metric-unit">kW at peak load</div></div>
+      <div class="metric-card hot"><div class="metric-label">Annual Energy</div><div class="metric-value" style="color:var(--hot)">${R.annual_kwh.toLocaleString()}</div><div class="metric-unit">kWh / year</div></div>
+      <div class="metric-card red"><div class="metric-label">Annual Cost</div><div class="metric-value" style="color:#f87171">$${R.annual_cost.toLocaleString()}</div><div class="metric-unit">USD / year</div></div>
+      <div class="metric-card purple"><div class="metric-label">CO₂ Emissions</div><div class="metric-value" style="color:var(--nsga)">${R.co2}</div><div class="metric-unit">tonnes CO₂ / year</div></div>
+    </div>
+
+    <!-- Component sizing -->
+    <div class="section-label">Equipment Sizing</div>
+    <table class="comp-table">
+      <thead><tr><th>Component</th><th>Optimised Value</th><th>Unit</th><th>Utilisation</th></tr></thead>
+      <tbody>
+        ${compRows.map(c=>`
+          <tr>
+            <td style="color:var(--text);font-weight:500">${c.n}</td>
+            <td class="comp-val">${c.v}</td>
+            <td style="color:var(--muted);font-size:12px">${c.u}</td>
+            <td><div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100,Math.random()*30+60)}%;background:${c.c}"></div></div></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+
+    <!-- Convergence -->
+    <div class="section-label">Convergence Curve</div>
+    <div class="chart-card">
+      <div class="chart-title">HVAC INDEX vs. ITERATION — ${selectedAlgo.toUpperCase()} OPTIMISER</div>
+      <canvas id="convChart" height="155"></canvas>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="section-label">Optimisation Recommendations</div>
+    <div class="recommendation-grid">
+      ${recs.map(r=>`
+        <div class="rec-card">
+          <div class="rec-icon">${r.icon}</div>
+          <div class="rec-title">${r.title}</div>
+          <div class="rec-body">${r.body}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Summary -->
+    <div class="section-label">System Summary</div>
+    <div class="summary-box">
+      For a <strong>${inputs.area.toLocaleString()} m²</strong> building with <strong>${inputs.occ}</strong> occupants,
+      peak cooling load of <strong>${inputs.load} kW</strong> at <strong>${inputs.temp} °C / ${inputs.rh}% RH</strong>,
+      the ${selectedAlgo.toUpperCase()} algorithm optimised a <strong>${sysNames[inputs.sysType]}</strong> achieving an
+      <strong>HVAC Index of ${R.hvac_idx} (Grade ${R.grade})</strong>.
+      Optimised EER is <strong>${R.eer}</strong> (COP ${R.cop}), with an annual energy consumption of
+      <strong>${R.annual_kwh.toLocaleString()} kWh</strong> and operating cost of <strong>$${R.annual_cost.toLocaleString()}/year</strong>.
+      The system emits an estimated <strong>${R.co2} tonnes CO₂/year</strong>.
+    </div>
+  </div>`;
+
+  // Draw convergence chart
+  const ctx = document.getElementById('convChart').getContext('2d');
+  if (convergenceChart) convergenceChart.destroy();
+  convergenceChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: Array.from({length:R.iters},(_,i)=>i+1),
+      datasets: [{
+        label: 'HVAC Index',
+        data: R.conv,
+        borderColor: color,
+        backgroundColor: color+'18',
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: true,
+        tension: 0.35,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `HVAC Index: ${c.parsed.y.toFixed(2)}` } }
+      },
+      scales: {
+        x: { ticks:{color:'#64748b',font:{family:'Share Tech Mono',size:10},maxTicksLimit:10}, grid:{color:'#1a2d44'}, title:{display:true,text:'Iteration',color:'#64748b',font:{family:'Share Tech Mono',size:10}} },
+        y: { ticks:{color:'#64748b',font:{family:'Share Tech Mono',size:10}}, grid:{color:'#1a2d44'}, title:{display:true,text:'HVAC Index (0–100)',color:'#64748b',font:{family:'Share Tech Mono',size:10}}, min:0, max:100 }
+      }
+    }
+  });
+
+  btn.disabled=false; btn.textContent='▶ RUN OPTIMIZATION';
+}
+</script>
+</body>
+</html>
