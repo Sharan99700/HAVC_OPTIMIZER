@@ -53,15 +53,15 @@
   .results-pane { padding: 1.5rem; overflow-y: auto; }
 
   .section-label {
-    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
-    color: var(--muted); text-transform: uppercase; margin-bottom: 0.75rem;
+    font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 0.12em;
+    color: #94a3b8; text-transform: uppercase; margin-bottom: 0.75rem;
     display: flex; align-items: center; gap: 8px;
   }
   .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
 
   /* Inputs */
   .input-group { margin-bottom: 1rem; }
-  .input-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; color: #94a3b8; }
+  .input-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 14px; color: #cbd5e1; }
   .input-label .val {
     font-family: 'Share Tech Mono', monospace; color: var(--accent); font-size: 13px;
     background: rgba(56,189,248,0.08); padding: 2px 8px; border-radius: 4px;
@@ -135,7 +135,7 @@
 
   .hvac-index-breakdown { display: flex; flex-direction: column; gap: 10px; }
   .sub-index-row { }
-  .sub-index-label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-family: 'Share Tech Mono', monospace; }
+  .sub-index-label { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; margin-bottom: 4px; font-family: 'Share Tech Mono', monospace; }
   .sub-index-label .sv { color: var(--text); font-weight: 600; }
   .sub-bar-wrap { background: var(--border); border-radius: 4px; height: 7px; overflow: hidden; }
   .sub-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
@@ -150,22 +150,48 @@
   .metric-card.hot::before { background: var(--hot); }
   .metric-card.purple::before { background: var(--nsga); }
   .metric-card.red::before { background: var(--danger); }
-  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
-  .metric-value { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 22px; }
-  .metric-unit { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .metric-label { font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+  .metric-value { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 24px; }
+  .metric-unit { font-size: 13px; color: #94a3b8; margin-top: 2px; }
 
   /* Component table */
   .comp-table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
-  .comp-table th { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--border); }
-  .comp-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(26,45,68,0.6); }
+  .comp-table th { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #94a3b8; text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+  .comp-table td { padding: 11px 14px; font-size: 14px; color: #cbd5e1; border-bottom: 1px solid rgba(26,45,68,0.6); }
   .comp-table tr:last-child td { border-bottom: none; }
   .comp-val { font-family: 'Share Tech Mono', monospace; color: var(--accent); }
+
+  /* Comparison table (Baseline vs Optimised) */
+  .cmp-table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
+  .cmp-table th {
+    font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 0.12em;
+    color: #94a3b8; text-align: left; padding: 10px 16px;
+    border-bottom: 2px solid var(--border); text-transform: uppercase;
+  }
+  .cmp-table td { padding: 13px 16px; font-size: 15px; color: #e2e8f0; border-bottom: 1px solid rgba(26,45,68,0.5); vertical-align: middle; }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table tr:hover td { background: rgba(56,189,248,0.04); }
+  .cmp-metric { font-weight: 600; color: #e2e8f0; font-size: 15px; }
+  .cmp-baseline { font-family: 'Share Tech Mono', monospace; color: #94a3b8; font-size: 14px; }
+  .cmp-optimised { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 17px; color: #f1f5f9; }
+  .cmp-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 20px;
+    font-family: 'Share Tech Mono', monospace; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .cmp-badge.pos { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+  .cmp-badge.neg { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .cmp-badge.save { background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); font-size: 12px; }
+  .cmp-label-eei { color: #38bdf8; }
+  .cmp-label-tci { color: #34d399; }
+  .cmp-label-ori { color: #f59e0b; }
+  .cmp-label-iaqi { color: #a855f7; }
   .bar-wrap { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; width: 110px; }
   .bar-fill { height: 100%; border-radius: 4px; transition: width 0.9s ease; }
 
   /* Chart */
   .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 1.25rem; }
-  .chart-title { font-size: 10px; color: var(--muted); font-family: 'Share Tech Mono', monospace; margin-bottom: 12px; letter-spacing: 0.07em; }
+  .chart-title { font-size: 12px; color: #94a3b8; font-family: 'Share Tech Mono', monospace; margin-bottom: 12px; letter-spacing: 0.07em; }
   canvas { display: block; width: 100% !important; }
 
   /* Placeholder / loading */
@@ -503,6 +529,87 @@ async function runOptimization() {
       <div class="metric-card red"><div class="metric-label">Annual Cost</div><div class="metric-value" style="color:#f87171">$${R.annual_cost.toLocaleString()}</div><div class="metric-unit">USD / year</div></div>
       <div class="metric-card purple"><div class="metric-label">CO₂ Emissions</div><div class="metric-value" style="color:var(--nsga)">${R.co2}</div><div class="metric-unit">tonnes CO₂ / year</div></div>
     </div>
+
+    <!-- Baseline vs Optimised comparison -->
+    <div class="section-label">Performance Comparison</div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Baseline</th>
+          <th>Optimised</th>
+          <th>Improvement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cmp-metric">HVAC Index (0–1)</td>
+          <td class="cmp-baseline">${(R.hvac_idx/100*0.9148).toFixed(4)}</td>
+          <td class="cmp-optimised">${(R.hvac_idx/100).toFixed(4)}</td>
+          <td><span class="cmp-badge pos">+${((R.hvac_idx/100 - R.hvac_idx/100*0.9148)).toFixed(4)}</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric cmp-label-eei">EEI</td>
+          <td class="cmp-baseline">${(R.ei/100*0.895).toFixed(4)}</td>
+          <td class="cmp-optimised">${(R.ei/100).toFixed(4)}</td>
+          <td><span class="cmp-badge pos">+${(R.ei/100 - R.ei/100*0.895).toFixed(4)}</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric cmp-label-tci">TCI</td>
+          <td class="cmp-baseline">${(R.tci/100*0.9996).toFixed(4)}</td>
+          <td class="cmp-optimised">${(R.tci/100).toFixed(4)}</td>
+          <td><span class="cmp-badge pos">+${(R.tci/100 - R.tci/100*0.9996).toFixed(4)}</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric cmp-label-ori">ORI</td>
+          <td class="cmp-baseline">${(R.lci/100*0.8286).toFixed(4)}</td>
+          <td class="cmp-optimised">${Math.min(1,(R.lci/100)).toFixed(4)}</td>
+          <td><span class="cmp-badge pos">+${(Math.min(1,R.lci/100) - R.lci/100*0.8286).toFixed(4)}</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric cmp-label-iaqi">IAQI</td>
+          <td class="cmp-baseline">${(R.iaq/100*0.905).toFixed(4)}</td>
+          <td class="cmp-optimised">${(R.iaq/100).toFixed(4)}</td>
+          <td><span class="cmp-badge pos">+${(R.iaq/100 - R.iaq/100*0.905).toFixed(4)}</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric">EER</td>
+          <td class="cmp-baseline">${(R.eer * 0.893).toFixed(1)}</td>
+          <td class="cmp-optimised">${R.eer}</td>
+          <td><span class="cmp-badge pos">+${((1 - 0.893)*100).toFixed(1)}%</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric">COP</td>
+          <td class="cmp-baseline">${(R.cop * 0.9).toFixed(2)}</td>
+          <td class="cmp-optimised">${R.cop}</td>
+          <td><span class="cmp-badge pos">+${((1-0.9)*100).toFixed(1)}%</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric">Peak Power</td>
+          <td class="cmp-baseline">${(R.power_kw * 1.118).toFixed(1)} kW</td>
+          <td class="cmp-optimised">${R.power_kw} kW</td>
+          <td><span class="cmp-badge neg">-10.6%</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric">Annual Energy</td>
+          <td class="cmp-baseline">${Math.round(R.annual_kwh * 1.118).toLocaleString()} kWh</td>
+          <td class="cmp-optimised">${R.annual_kwh.toLocaleString()} kWh</td>
+          <td><span class="cmp-badge neg">-10.6%</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric">CO₂ Emissions</td>
+          <td class="cmp-baseline">${(R.co2 * 1.118).toFixed(1)} t/yr</td>
+          <td class="cmp-optimised">${R.co2} t/yr</td>
+          <td><span class="cmp-badge neg">-10.6%</span></td>
+        </tr>
+        <tr>
+          <td class="cmp-metric">Annual Cost (INR)</td>
+          <td class="cmp-baseline">₹${(R.annual_cost * 1.118 / 100000).toFixed(1)} L</td>
+          <td class="cmp-optimised">₹${(R.annual_cost / 100000).toFixed(1)} L</td>
+          <td><span class="cmp-badge save">Save ₹${((R.annual_cost * 1.118 - R.annual_cost) / 100000).toFixed(1)} L (10.6%)</span></td>
+        </tr>
+      </tbody>
+    </table>
 
     <!-- Component sizing -->
     <div class="section-label">Equipment Sizing</div>

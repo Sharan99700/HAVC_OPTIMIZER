@@ -96,10 +96,10 @@ fprintf('   COP_Carnot = %.4f  (theoretical maximum)\n\n', COP_Carnot);
 %  For the hand check we use x_mid to show the calculation chain is correct.
 x_mid = [0.5 0.5 0.5 0.5 0.5];   % mid-point of search space
 
-fanSpeed_mid  = 0.60 + x_mid(2)*0.35;   % → 0.775
-chWTemp_mid   = 6    + x_mid(3)*4;       % → 8.0 °C
-condWTemp_mid = 28   + x_mid(4)*7;       % → 31.5 °C
-supAirTemp_mid= 12   + x_mid(5)*4;       % → 14.0 °C
+fanSpeed_mid  = 0.70 + x_mid(2)*0.25;   % → 0.825  (matches hvac_optimizer.m: 70–95%)
+chWTemp_mid   = 6    + x_mid(3)*4;       % → 8.0 °C (unchanged)
+condWTemp_mid = 27   + x_mid(4)*8;       % → 31.0 °C (matches hvac_optimizer.m: 27–35°C)
+supAirTemp_mid= 12   + x_mid(5)*4;       % → 14.0 °C (unchanged)
 
 dT_lift_mid   = (condWTemp_mid+5) - (chWTemp_mid-2);
 COP_ideal_mid = (chWTemp_mid-2+273.15) / max(dT_lift_mid,1);
@@ -144,7 +144,7 @@ fprintf('   Completed in %.2f s\n\n', t_elapsed);
 %% ═══════════════════════════════════════════════════════════════
 
 ENERGY_RATE_INR = 8.5;   % ₹/kWh
-CO2_FACTOR_IN   = 0.82;  % kgCO2/kWh (India grid)
+CO2_FACTOR_IN   = 0.72;  % kgCO2/kWh (CEA Ver 20.0 FY2023-24)  % kgCO2/kWh (India grid)
 
 annual_cost_inr = round(R.annual_kwh * ENERGY_RATE_INR);
 base_cost_inr   = round((totalLoad/2.5) * 2200 * sp.lfFactor * ENERGY_RATE_INR);
@@ -308,7 +308,7 @@ end
 fprintf('\n─── EQUIPMENT SIZING CHECK ─────────────────────────────────\n');
 % Chiller: kW → RT (1 RT = 3.517 kW)
 chiller_manual = round(totalLoad * 0.2843, 1);
-pump_manual    = round(totalLoad / (4.18 * 8 * 1.2), 2);
+pump_manual    = round(totalLoad / (4.18 * 8 * 1.0), 2);
 chiller_ok = abs(chiller_manual - R.comp_chiller_tons) < 0.5;
 pump_ok    = abs(pump_manual    - R.comp_pump_flow)    < 0.5;
 fprintf('  Chiller (manual TL×0.2843) = %.1f RT   Optimizer = %.1f RT   %s\n', ...
